@@ -1,0 +1,7 @@
+Dies ist ein Platzhaltersatz für den ersten Teil des Briefes. Hier steht später etwas Persönliches.
+
+Dies ist der zweite Teil des Briefes mit einem weiteren Platzhaltersatz. Auch hier folgt später echter Text.
+
+Der dritte Teil des Briefes besteht vorerst aus Blindtext. Er wird später durch deine Worte ersetzt.
+
+Und der vierte Teil schließt den Brief mit einem Platzhalter ab. Frohe Weihnachten.
