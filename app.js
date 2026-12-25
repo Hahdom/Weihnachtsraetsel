@@ -3,9 +3,9 @@ const app = document.getElementById('app');
 let kapitel = [], stationen = [], geschichte = [], ende = '', brief = '';
 let fortschritt = Number(localStorage.getItem('fortschritt')) || 0;
 
-const CODE = '041026';
+const CODE = '1234';
 // Pro Kapitel: Minuten und Kilometer für die Übersicht.
-const WEGE = { 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['60', '2,7'], 4: ['40', '2,2'], 5: ['10', '0,5'] };
+const WEGE = { 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['70', '4,7'], 4: ['40', '2,2'], 5: ['10', '0,5'] };
 
 // Punkte pro gelöstem Rätsel, Abzug je genutzter Hilfe, Sterne nach Anteil der erreichten Punkte.
 const PUNKTE = 100;
@@ -45,6 +45,7 @@ const klick = (id, fn) => { const e = document.getElementById(id); if (e) e.oncl
 const punkteFuer = i => Math.max(0, PUNKTE - Object.keys(hilfen[i] || {}).reduce((a, art) => a + ABZUG[art], 0));
 const punkte = (von, bis) => { let p = 0; for (let i = von; i < Math.min(bis, fortschritt); i++) p += punkteFuer(i); return p; };
 const merke = art => { hilfen[fortschritt] = { ...hilfen[fortschritt], [art]: 1 }; localStorage.setItem('hilfen', JSON.stringify(hilfen)); };
+const zeigen = id => document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'smooth' });
 const plus = p => p ? '<p class="plus">+' + p + ' Punkte</p>' : '';
 
 // Nur zum Testen: Adresse mit ?test zeigt ↺. Setzt ab diesem Rätsel alles zurück.
@@ -63,6 +64,7 @@ document.addEventListener('click', e => {
   Object.keys(hilfen).filter(n => n >= fortschritt).forEach(n => delete hilfen[n]);
   localStorage.setItem('fortschritt', fortschritt);
   localStorage.setItem('hilfen', JSON.stringify(hilfen));
+  localStorage.removeItem('entschluesselt');
   auftrag(i);
 });
 
@@ -77,8 +79,8 @@ function kopfzeile(i, mitTipp) {
   const s = stationen[i], k = stationen.filter(x => x.kapitel === s.kapitel);
   return navi() + '<div class="nr">Kapitel ' + s.kapitel + ' · ' + (k.indexOf(s) + 1) + ' von ' + k.length + '<br>' + punkte(0, fortschritt) + ' Punkte</div><div class="icons">' +
     (TEST ? '<button id="reset" data-i="' + i + '" aria-label="Rätsel zurücksetzen">↺</button><button id="skip" data-i="' + i + '" aria-label="Rätsel überspringen">⏭</button>' : '') +
-    (mitTipp ? '<button id="tipp" aria-label="Tipp">💡</button>' : '') +
-    (s.gps ? '<a id="maps" aria-label="In Maps zeigen" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.gps.replace(/\s/g, '')) + '">📍</a>' : '') + '</div>';
+    (s.gps ? '<a id="maps" aria-label="In Maps zeigen" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.gps.replace(/\s/g, '')) + '">📍</a>' : '') + '</div>' +
+    (mitTipp ? '<button id="tipp" class="guck" aria-label="Tipp vom Rätselwichtel">' + figur('wichtel') + '</button>' : '');
 }
 
 // Wichtelschrift: Jede Ziffer des Codes verschiebt den nächsten Buchstaben um so viele Stellen.
@@ -91,10 +93,12 @@ function chiffre(text, code) {
   });
 }
 
+// Jeder Absatz beginnt den Code neu, damit der Brief genauso aussieht wie die einzelnen Fetzen.
+const absaetze = () => brief.split(/\r?\n\s*\r?\n/);
+
 // Startseite bei jedem Öffnen: Antippen öffnet das Geschenk.
 function geschenk() {
-  app.innerHTML = '<h1>Für dich</h1><button class="geschenk" id="geschenk" aria-label="Geschenk öffnen"><i class="deckel"></i><i class="kiste"></i></button>' +
-    '<p class="story">Tippe auf das Geschenk</p>';
+  app.innerHTML = '<h1>Für Lea</h1><button class="geschenk" id="geschenk" aria-label="Geschenk öffnen"><i class="deckel"></i><i class="kiste"></i></button>';
   klick('geschenk', () => {
     const g = document.getElementById('geschenk');
     g.disabled = true;
@@ -103,11 +107,15 @@ function geschenk() {
   });
 }
 
+const TITEL = '<h1 class="titel">Das Weihnachtsabenteuer<small>Der Brief</small></h1>';
+// Sobald Pip vorkommt, erscheint Pips Kopf und redet.
+const pip = text => /\bPip\b/.test(text) ? '<div class="pip"><img src="pip-kopf.png" alt="Pip"><i></i></div>' : '';
+
 function intro(i) {
   const gesehen = localStorage.getItem('intro');
   const letzte = i === geschichte.length - 1;
-  app.innerHTML = navi(i > 0 || !!gesehen, !!gesehen) + '<div class="nr">Vorgeschichte · ' + (i + 1) + ' von ' + geschichte.length + '</div><h1>Der Brief</h1><p class="story">' + geschichte[i] + '</p>' +
-    '<button class="main" id="weiter">' + (letzte ? (gesehen ? 'Zurück zur Karte' : 'Ich bin dabei') : 'Weiter') + '</button>';
+  app.innerHTML = navi(i > 0 || !!gesehen, !!gesehen) + '<div class="nr">Vorgeschichte · ' + (i + 1) + ' von ' + geschichte.length + '</div><div class="seite">' + TITEL + '<div class="text">' + pip(geschichte[i]) + geschichte[i].split('|').map(a => '<p class="story">' + a.trim() + '</p>').join('') + '</div>' +
+    '<button class="main" id="weiter">' + (letzte ? (gesehen ? 'Zurück zur Karte' : 'Ich bin dabei') : 'Weiter') + '</button></div>';
   klick('zurueck', () => i > 0 ? intro(i - 1) : karte());
   klick('weiter', () => {
     if (!letzte) return intro(i + 1);
@@ -116,32 +124,37 @@ function intro(i) {
   });
 }
 
+// Gesammelte Fetzen: einer je fertigem Kapitel 1–4.
+const gesammelt = () => absaetze().map((a, n) => !!kapitel[n] && fertig(kapitel[n]));
+
+// Der Brief unter den Kapiteln: gefundene Fetzen in Wichtelschrift, fehlende als leerer Platz.
 function briefHtml() {
-  const klar = localStorage.getItem('entschluesselt');
-  return '<div class="card schatz"><h2>✉ Deine Belohnung</h2><div class="dim">Der Brief des Weihnachtsmanns, in Wichtelschrift verschlüsselt</div>' +
-    '<button class="klein" id="oeffnen">' + (klar ? 'Lesen' : 'Öffnen') + '</button></div>';
+  const klar = localStorage.getItem('entschluesselt'), da = gesammelt();
+  const teile = absaetze().map((a, n) => da[n] ? '<div class="brief">' + (klar ? a : chiffre(a, CODE)) + '</div>' : '<div class="leer">Fetzen ' + (n + 1) + ' fehlt noch</div>').join('');
+  return '<div class="card schatz" id="derbrief"><h2>✉ Der Brief</h2><div class="dim">' + da.filter(Boolean).length + ' von ' + da.length + ' Fetzen</div>' + teile +
+    (klar ? '' : '<button class="main" id="oeffnen">Entschlüsseln</button>') + '</div>';
 }
 
+// Fenster zum Entschlüsseln: erklärt die Wichtelschrift und fragt nach dem Code.
 function briefSeite() {
-  const klar = localStorage.getItem('entschluesselt');
-  let fenster = document.getElementById('fenster');
-  if (!fenster) {
-    fenster = document.createElement('div');
-    fenster.id = 'fenster';
-    document.body.appendChild(fenster);
-  }
-  fenster.innerHTML = '<div class="blatt"><button class="schliessen" id="zu">✕</button><h1>Dein Brief</h1><div class="brief">' + (klar ? brief : chiffre(brief, CODE)) + '</div>' +
-    (klar ? '' : '<p class="dim">Der Brief ist in Wichtelschrift verschlüsselt. Der Code ist eine Zahl, die nur die Empfängerin kennt.</p>' +
-      '<input id="code" inputmode="numeric" maxlength="6" placeholder="······">' +
-      '<button class="main" id="pruefen">Entschlüsseln</button><div class="dim" id="fehler"></div>') + '</div>';
-  klick('zu', () => { fenster.remove(); karte(); });
+  const fenster = document.createElement('div');
+  fenster.id = 'fenster';
+  fenster.innerHTML = '<div class="blatt"><h2 class="story">Wichtelschrift entschlüsseln</h2>' +
+    '<p>Jede Ziffer des Codes sagt, um wie viele Stellen ein Buchstabe im Alphabet weitergerutscht ist. Zum Lesen zählst du wieder zurück: Mit der Ziffer 2 wird aus einem C ein A. Nach der letzten Ziffer beginnt der Code von vorn.</p>' +
+    '<p class="dim">Der Code ist eine Zahl, die nur die Empfängerin kennt.</p>' +
+    '<input id="code" inputmode="numeric" maxlength="' + CODE.length + '" placeholder="' + '·'.repeat(CODE.length) + '">' +
+    '<button class="main" id="pruefen">Entschlüsseln</button><div class="dim" id="fehler"></div><button id="abbrechen">Abbrechen</button></div>';
+  document.body.appendChild(fenster);
+  klick('abbrechen', () => fenster.remove());
   klick('pruefen', () => {
-    if (document.getElementById('code').value.trim() === CODE) {
-      localStorage.setItem('entschluesselt', '1');
-      briefSeite();
-    } else {
+    if (document.getElementById('code').value.trim() !== CODE) {
       document.getElementById('fehler').textContent = 'Das ist nicht die Zahl, die den Brief öffnet.';
+      return;
     }
+    localStorage.setItem('entschluesselt', '1');
+    fenster.remove();
+    karte();
+    zeigen('derbrief');
   });
 }
 
@@ -149,11 +162,11 @@ function karte() {
   const naechstes = kapitel.find(k => !fertig(k));
   const kmGesamt = kapitel.reduce((a, k) => a + zahl(k.km), 0);
   const kmOffen = kapitel.filter(k => !fertig(k)).reduce((a, k) => a + zahl(k.km), 0);
-  let html = navi(false) + '<h1>Der Brief</h1>' +
-    '<div class="dim">Rätsel: ' + fortschritt + ' von ' + stationen.length + ' · Punkte: ' + punkte(0, fortschritt) + '</div>' +
+  const balken = '<div class="dim">Rätsel: ' + fortschritt + ' von ' + stationen.length + ' · Punkte: ' + punkte(0, fortschritt) + '</div>' +
     '<div class="bar"><i style="width:' + (fortschritt / stationen.length * 100) + '%"></i></div>' +
     '<div class="dim">Noch zu laufen: ca. ' + kmOffen.toFixed(1).replace('.', ',') + ' km</div>' +
-    '<div class="bar"><i style="width:' + (kmOffen / kmGesamt * 100) + '%"></i></div>' +
+    '<div class="bar"><i style="width:' + (kmOffen / kmGesamt * 100) + '%"></i></div>';
+  let html = navi(false) + TITEL +
     '<div class="card done zeile"><h2>Die Geschichte</h2><button id="nochmal">Nochmal lesen</button></div>' +
     '<div class="weg">';
   kapitel.forEach(k => {
@@ -173,7 +186,7 @@ function karte() {
   html += '<div class="punkt ziel"><h2>Ziel: ???</h2></div></div>';
   const gesamt = punkte(0, fortschritt), max = stationen.length * PUNKTE;
   const schluss = naechstes ? '' : '<p class="story">' + ende + '</p><p class="sterne">' + sterne(gesamt / max) + '</p><p class="story">' + gesamt + ' von ' + max + ' Punkten</p>';
-  app.innerHTML = html + schluss + (naechstes && !TEST ? '' : briefHtml());
+  app.innerHTML = html + briefHtml() + balken + schluss;
   app.querySelectorAll('[data-kapitel]').forEach(b => {
     b.onclick = () => {
       const i = startIndex(kapitel.find(k => k.nr === b.dataset.kapitel));
@@ -215,11 +228,11 @@ function auftrag(i, gewonnen) {
   // Gelöst oder gleicher Ort wie davor: keine Ortsfrage.
   const dort = i < fortschritt || (i > startIndex(k) && s.gps && s.gps === stationen[i - 1].gps);
   const kopf = i === startIndex(k) ? '<h1>Kapitel ' + k.nr + '</h1><h2 class="story">' + k.titel + '</h2>' : '';
-  app.innerHTML = kopfzeile(i, !!s.wegtipp) + kopf + plus(gewonnen) + '<p class="story">' + s.story + '</p><p class="story gold" id="tipptext"></p><button class="main" id="los">' + (dort ? 'Weiter' : 'Ort gefunden!') + '</button>';
+  app.innerHTML = kopfzeile(i, !!s.wegtipp) + kopf + plus(gewonnen) + pip(s.story) + '<p class="story">' + s.story + '</p><p class="story gold" id="tipptext"></p><button class="main" id="los">' + (dort ? 'Weiter' : 'Ort gefunden!') + '</button>';
   // Spalte "wegtipp": Hilfe, um den Ort zu finden. Kostet nur beim noch offenen Rätsel.
   const zeigeTipp = () => { document.getElementById('tipptext').textContent = 'Tipp (−' + ABZUG.weg + ' Punkte): ' + s.wegtipp; };
   if (hilfen[i] && hilfen[i].weg) zeigeTipp();
-  klick('tipp', () => { if (i === fortschritt) merke('weg'); zeigeTipp(); });
+  klick('tipp', () => { if (i === fortschritt) merke('weg'); zeigeTipp(); zeigen('tipptext'); });
   klick('zurueck', () => i > 0 ? frage(i - 1) : karte());
   if (i === fortschritt) klick('maps', () => merke('maps'));
   klick('los', () => dort ? frage(i) : bestaetige(() => frage(i)));
@@ -228,10 +241,10 @@ function auftrag(i, gewonnen) {
 function ergebnis(k, gewonnen) {
   const von = startIndex(k), anzahl = stationenVon(k).length, p = punkte(von, von + anzahl);
   // Jedes Kapitel bringt einen Absatz aus brief.txt als Fetzen.
-  const fetzen = brief.split(/\r?\n\s*\r?\n/)[kapitel.indexOf(k)];
+  const fetzen = absaetze()[kapitel.indexOf(k)];
   // Spalte "danach" der letzten Station: Reaktion auf die Lösung.
   const danach = stationen[von + anzahl - 1].danach;
-  app.innerHTML = navi() + '<h1>Kapitel ' + k.nr + ' gelöst</h1>' + (danach ? '<p class="story">' + danach + '</p>' : '') + '<p class="story">Herzlichen Glückwunsch!</p>' + plus(gewonnen) + '<p class="sterne">' + sterne(p / (anzahl * PUNKTE)) + '</p>' +
+  app.innerHTML = navi() + '<h1>Kapitel ' + k.nr + ' gelöst</h1>' + pip(danach) + (danach ? '<p class="story">' + danach + '</p>' : '') + '<p class="story">Herzlichen Glückwunsch!</p>' + plus(gewonnen) + '<p class="sterne">' + sterne(p / (anzahl * PUNKTE)) + '</p>' +
     '<p class="story">' + p + ' von ' + anzahl * PUNKTE + ' Punkten</p>' + (fetzen ? '<p class="story">Du hast den ' + ['ersten', 'zweiten', 'dritten', 'vierten'][kapitel.indexOf(k)] + ' Fetzen erhalten, noch in Wichtelschrift:</p><div class="brief">' + chiffre(fetzen, CODE) + '</div>' : '') + '<button class="main" id="zurKarte">Zur Karte</button>';
   klick('zurueck', () => frage(von + anzahl - 1));
   klick('zurKarte', karte);
@@ -276,13 +289,13 @@ function frage(i) {
   const zahlen = /^\d+$/.test(s.antwort);
   const woerter = s.antwort.split(/\s+/);
   const einheit = zahlen ? (s.antwort.length === 1 ? ' Ziffer' : ' Ziffern') : ' Buchstaben';
-  app.innerHTML = kopfzeile(i, !!s.hilfe) + '<h2 class="story">' + s.frage + '</h2>' + (text
+  app.innerHTML = kopfzeile(i, !!s.hilfe) + pip(s.frage) + '<h2 class="story">' + s.frage + '</h2>' + (text
     ? '<div class="dim">' + woerter.map(w => w.length).join(' + ') + einheit + '</div><input id="eingabe" maxlength="' + s.antwort.length + '" placeholder="' + woerter.map(w => '_'.repeat(w.length)).join(' ') + '"' + (zahlen ? ' inputmode="numeric"' : '') + ' autocomplete="off" autocorrect="off">' +
       '<button class="main" id="pruefen">Prüfen</button><div class="dim" id="fehler"></div>'
     : wahl.map(t => '<button class="antwort">' + t + '</button>').join('')) + '<p class="story gold" id="tipptext"></p>';
   const zeigeTipp = () => { document.getElementById('tipptext').textContent = 'Tipp (−' + ABZUG.tipp + ' Punkte): ' + s.hilfe; };
   if (hilfen[fortschritt] && hilfen[fortschritt].tipp) zeigeTipp();
-  klick('tipp', () => { merke('tipp'); zeigeTipp(); });
+  klick('tipp', () => { merke('tipp'); zeigeTipp(); zeigen('tipptext'); });
   klick('maps', () => merke('maps'));
   klick('zurueck', () => auftrag(i));
   if (text) {

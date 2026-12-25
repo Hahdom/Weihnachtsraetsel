@@ -4,13 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f2219">
-<title>Der Brief</title>
+<title>Das Weihnachtsabenteuer – Der Brief</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="schnee"></canvas>
 <main id="app"></main>
+<svg id="laeufer" viewBox="0 0 100 172" aria-hidden="true">
+<g class="koerper">
+  <g class="arm hinten">
+    <path d="M50 74L48 92L57 106" fill="none" stroke="#3d7a2a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 101L57 106" stroke="#c1272d" stroke-width="13"/><circle cx="60" cy="110" r="5.5" fill="#f0bd98"/>
+  </g>
+  <g class="bein hinten">
+    <path class="hose" d="M50 112V134"/><path class="ringel" d="M50 112V134"/>
+    <g class="knie">
+      <path class="hose" d="M50 134V156"/><path class="ringel" d="M50 134V156"/>
+      <path fill="#2f6b23" d="M44 153h13q10 1 14-6q6 9-3 15q-4 3-11 3H44q-3-6 0-12z"/><circle cx="71" cy="147" r="3" fill="#e0bb62"/>
+    </g>
+  </g>
+  <g class="bein vorne">
+    <path class="hose" d="M50 112V134"/><path class="ringel" d="M50 112V134"/>
+    <g class="knie">
+      <path class="hose" d="M50 134V156"/><path class="ringel" d="M50 134V156"/>
+      <path fill="#2f6b23" d="M44 153h13q10 1 14-6q6 9-3 15q-4 3-11 3H44q-3-6 0-12z"/><circle cx="71" cy="147" r="3" fill="#e0bb62"/>
+    </g>
+  </g>
+  <path fill="#3d7a2a" d="M40 66h20l9 52q-19 8-38 0z"/>
+  <path stroke="#3b2414" stroke-width="7" d="M35 100h30"/><rect x="45" y="95" width="11" height="10" fill="none" stroke="#e0bb62" stroke-width="2.5"/>
+  <circle cx="50" cy="83" r="2.5" fill="#e0bb62"/>
+  <path fill="#c1272d" d="M36 63h28l3 13-9-5-8 11-8-11-9 5z"/>
+  <image href="wichtel-kopf.png" x="17" y="0" width="64" height="71"/>
+  <g class="arm vorne">
+    <path d="M50 74L48 92L57 106" fill="none" stroke="#3d7a2a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 101L57 106" stroke="#c1272d" stroke-width="13"/><circle cx="60" cy="110" r="5.5" fill="#f0bd98"/>
+  </g>
+</g>
+</svg>
 <script src="snow.js"></script>
+<script src="wichtel.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

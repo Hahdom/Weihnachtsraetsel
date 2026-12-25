@@ -57,3 +57,56 @@ button.geschenk.auf{animation:none}
 .plus{text-align:center}
 .sterne{font-size:40px;letter-spacing:6px;text-align:center;margin:8px 0}
 .icons.links{left:14px;right:auto}
+
+.titel{font-size:25px;line-height:1.25}
+.titel::before,.titel::after{content:none}
+.titel small{display:block;font-size:17px;color:var(--text)}
+/* Vorgeschichte füllt den Bildschirm */
+.seite{display:flex;flex-direction:column;min-height:calc(100vh - 104px);min-height:calc(100dvh - 104px)}
+.seite .text{margin:auto 0}
+.seite .story{font-size:18px;line-height:1.55;margin-bottom:12px}
+/* Pip redet: gezeichneter Mund über dem Bild */
+.pip{position:relative;width:112px;margin:0 auto 10px}
+.pip img{display:block;width:100%}
+.pip i{position:absolute;left:30.3%;top:74.9%;width:15%;height:7%;border-radius:45% 45% 50% 50%;background:radial-gradient(ellipse at 50% 100%,#c4686a 40%,#451216 44%);transform:scaleY(0);animation:reden .34s ease-in-out 16}
+@keyframes reden{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}
+/* Rätselwichtel als Tipp: guckt von rechts herein */
+main:has(.guck){padding-bottom:180px}
+.guck{position:fixed;right:0;bottom:24px;z-index:3;width:96px;margin:0;padding:0;border:0;background:none;transform:translateX(30%);animation:gucken 4s ease-in-out infinite}
+.guck .figur{display:block;width:100%;overflow:visible;transform:scaleX(-1)}
+.guck::after{content:"💡 Tipp";position:absolute;right:24px;bottom:-10px;padding:0 8px;border-radius:10px;background:var(--gold);color:var(--bg);font-size:13px;white-space:nowrap}
+@keyframes gucken{0%,55%,100%{transform:translateX(30%)}70%,85%{transform:translateX(12%)}}
+/* Wichtel läuft ab und zu durchs Bild */
+#laeufer{position:fixed;left:0;z-index:2;pointer-events:none}
+#laeufer{bottom:2px;width:76px;overflow:visible;transform:translateX(-120px);animation:laufen 28s linear 5s infinite}
+@keyframes laufen{0%{transform:translateX(-120px)}30%,100%{transform:translateX(110vw)}}
+/* Gehzyklus: Hüfte, Knie und Schulter drehen sich, die hintere Seite um einen halben Schritt versetzt */
+.hose{fill:none;stroke:#f6efdc;stroke-width:10;stroke-linecap:round}
+.ringel{fill:none;stroke:#c1272d;stroke-width:10;stroke-dasharray:5 5}
+.bein{transform-origin:50px 112px;animation:huefte 1s ease-in-out infinite}
+.knie{transform-origin:50px 134px;animation:knie 1s ease-in-out infinite}
+.arm{transform-origin:50px 74px;animation:huefte 1s ease-in-out -.5s infinite}
+.bein.hinten,.bein.hinten .knie{animation-delay:-.5s}
+.arm.hinten{animation-delay:0s}
+.hinten{filter:brightness(.7)}
+.koerper{animation:wippen .5s ease-in-out infinite alternate}
+@keyframes huefte{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes knie{0%,50%,100%{transform:rotate(4deg)}75%{transform:rotate(55deg)}}
+@keyframes wippen{to{transform:translateY(-3px)}}
+/* Wichtelköpfe am Rand: wechseln Seite und Höhe, reden beim Antippen */
+.lugt{position:fixed;left:0;z-index:4;width:92px;margin:0;padding:0;border:0;background:none;visibility:hidden;transform:translateX(-110%);transition:transform .7s ease-out,visibility .7s}
+.lugt.rechts{left:auto;right:0;transform:translateX(110%)}
+.lugt.da{visibility:visible;transform:translateX(-18%)}
+.lugt.rechts.da{transform:translateX(18%)}
+.lugt.sofort{transition:none}
+.lugt .figur{display:block;width:100%;overflow:visible}
+.lugt.rechts .figur{transform:scaleX(-1)}
+.sprech{display:none;position:absolute;left:84px;top:-6px;width:max-content;max-width:170px;padding:8px 12px;border-radius:14px;background:#f3e9cf;color:#3a2a1a;font-size:15px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.lugt.rechts .sprech{left:auto;right:84px}
+.lugt.redet .sprech{display:block}
+.mund{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
+.lugt.redet .mund{animation:reden .34s ease-in-out 8}
+.leer{border:2px dashed var(--dim);border-radius:6px;padding:22px 12px;margin:8px 0 12px;text-align:center;color:var(--dim);font-size:14px}
+@media (prefers-reduced-motion:reduce){#laeufer{display:none}.lugt{transition:none}.guck,.pip i{animation:none}}
+#derbrief{margin-bottom:16px}
+#derbrief .main{margin-bottom:4px}
