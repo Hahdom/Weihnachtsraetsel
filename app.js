@@ -5,7 +5,7 @@ let fortschritt = Number(localStorage.getItem('fortschritt')) || 0;
 
 const CODE = '261004';
 // Pro Kapitel: Minuten und Kilometer für die Übersicht.
-const WEGE = { 0: ['5', '0,0'], 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['70', '4,7'], 4: ['40', '2,2'], 5: ['10', '0,5'] };
+const WEGE = { 0: ['5', '0,0'], 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['70', '4,7'], 4: ['40', '2,2'], 5: ['40','2,5'] };
 
 // Punkte pro gelöstem Rätsel, Abzug je genutzter Hilfe, Sterne nach Anteil der erreichten Punkte.
 const PUNKTE = 100;
@@ -110,8 +110,8 @@ function geschenk() {
 }
 
 const TITEL = '<h1 class="titel">Das Weihnachtsabenteuer<small>Der Brief</small></h1>';
-// Sobald Pip vorkommt, erscheint Pips Kopf und redet.
-const pip = text => /\bPip\b/.test(text) ? '<div class="pip"><img src="pip-kopf.png" alt="Pip"><i></i></div>' : '';
+// Sobald Piepsi vorkommt, erscheint Piepsis Kopf und redet.
+const pip = text => /\bPiepsi\b/.test(text) ? '<div class="pip"><img src="pip-kopf.png" alt="Piepsi"><i></i></div>' : '';
 
 function intro(i) {
   const gesehen = localStorage.getItem('intro');

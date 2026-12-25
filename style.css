@@ -107,6 +107,11 @@ main:has(.guck){padding-bottom:180px}
 .mund{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
 .lugt.redet .mund{animation:reden .34s ease-in-out 8}
 .leer{border:2px dashed var(--dim);border-radius:6px;padding:22px 12px;margin:8px 0 12px;text-align:center;color:var(--dim);font-size:14px}
+/* Laufender Wichtel: nur die Figur selbst ist antippbar */
+#laeufer .koerper{pointer-events:auto;cursor:pointer}
+#laeufer.steht,#laeufer.steht *{animation-play-state:paused}
+.sprech.witz{position:fixed;top:auto;bottom:138px;z-index:4;max-width:220px}
+.sprech.witz.da{display:block}
 @media (prefers-reduced-motion:reduce){#laeufer{display:none}.lugt{transition:none}.guck,.pip i{animation:none}}
 #derbrief{margin-bottom:16px}
 #derbrief .main{margin-bottom:4px}

@@ -2,7 +2,7 @@
 const WICHTEL = {
   pip: {
     bild: 'pip-kopf.png', hoehe: 82, oben: [14, 32],
-    saetze: ['Gugu gaga!', 'Dadada! Pip da!', 'Nam nam Plätzi!', 'Brrrr, blubb!', 'Ei ei ei!', 'Gaga. Bäuerchen!', 'Heia? Nein nein nein!', 'Mamaaa! Keks!'],
+    saetze: ['Gugu gaga!', 'Dadada! Piepsi da!', 'Nam nam Plätzi!', 'Brrrr, blubb!', 'Ei ei ei!', 'Gaga. Bäuerchen!', 'Heia? Nein nein nein!', 'Mamaaa! Keks!'],
   },
   wichtel: {
     bild: 'wichtel-kopf.png', hoehe: 86, oben: [46, 62],
@@ -23,7 +23,7 @@ Object.keys(WICHTEL).forEach((wer, n) => {
   const w = WICHTEL[wer];
   const knopf = document.createElement('button');
   knopf.className = 'lugt';
-  knopf.setAttribute('aria-label', wer === 'pip' ? 'Pip' : 'Rätselwichtel');
+  knopf.setAttribute('aria-label', wer === 'pip' ? 'Piepsi' : 'Rätselwichtel');
   knopf.innerHTML = figur(wer) + '<span class="sprech"></span>';
   document.body.appendChild(knopf);
   let timer, satz = Math.floor(Math.random() * w.saetze.length);
@@ -52,3 +52,32 @@ Object.keys(WICHTEL).forEach((wer, n) => {
   };
   timer = setTimeout(da, 3000 + n * 7000);
 });
+
+// Der laufende Wichtel: antippen, er bleibt kurz stehen und erzählt einen schlechten Witz.
+const WITZE = [
+  'Was ist weiß und stört beim Essen? Eine Lawine.',
+  'Was macht ein Keks unter einem Baum? Krümel.',
+  'Wie nennt man ein helles Rentier? Blitzbirne.',
+  'Treffen sich zwei Schneemänner. Sagt der eine: „Komisch, ich rieche Karotten.“',
+  'Warum hat der Weihnachtsbaum keinen Hunger? Er hat schon Kugeln.',
+  'Was sagt die große Kerze zur kleinen? „Ich geh heute aus.“',
+];
+const laeufer = document.getElementById('laeufer');
+const witz = document.createElement('span');
+witz.className = 'sprech witz';
+document.body.appendChild(witz);
+let witzNr = Math.floor(Math.random() * WITZE.length), weiter;
+
+laeufer.onclick = () => {
+  clearTimeout(weiter);
+  laeufer.classList.add('steht');
+  witz.textContent = WITZE[witzNr++ % WITZE.length];
+  witz.classList.add('da');
+  // Blase über dem Kopf, aber nie über den Bildschirmrand hinaus.
+  const r = laeufer.getBoundingClientRect();
+  witz.style.left = Math.max(8, Math.min(r.left, innerWidth - witz.offsetWidth - 8)) + 'px';
+  weiter = setTimeout(() => {
+    laeufer.classList.remove('steht');
+    witz.classList.remove('da');
+  }, 5000);
+};
