@@ -3,9 +3,9 @@ const app = document.getElementById('app');
 let kapitel = [], stationen = [], geschichte = [], ende = '', brief = '';
 let fortschritt = Number(localStorage.getItem('fortschritt')) || 0;
 
-const CODE = '1234';
+const CODE = '261004';
 // Pro Kapitel: Minuten und Kilometer für die Übersicht.
-const WEGE = { 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['70', '4,7'], 4: ['40', '2,2'], 5: ['10', '0,5'] };
+const WEGE = { 0: ['5', '0,0'], 1: ['40', '3,1'], 2: ['70', '5,2'], 3: ['70', '4,7'], 4: ['40', '2,2'], 5: ['10', '0,5'] };
 
 // Punkte pro gelöstem Rätsel, Abzug je genutzter Hilfe, Sterne nach Anteil der erreichten Punkte.
 const PUNKTE = 100;
@@ -39,11 +39,13 @@ const stationenVon = k => stationen.filter(s => s.kapitel === k.nr);
 const startIndex = k => stationen.indexOf(stationenVon(k)[0]);
 const fertig = k => fortschritt >= startIndex(k) + stationenVon(k).length;
 const zahl = t => parseFloat(String(t).replace(',', '.')) || 0;
+const uebung = i => stationen[i].kapitel === '0';
+const echte = () => stationen.filter((s, i) => !uebung(i)).length;
 const kapitelVon = i => kapitel.find(k => k.nr === stationen[i].kapitel);
 const klick = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
 
 const punkteFuer = i => Math.max(0, PUNKTE - Object.keys(hilfen[i] || {}).reduce((a, art) => a + ABZUG[art], 0));
-const punkte = (von, bis) => { let p = 0; for (let i = von; i < Math.min(bis, fortschritt); i++) p += punkteFuer(i); return p; };
+const punkte = (von, bis) => { let p = 0; for (let i = von; i < Math.min(bis, fortschritt); i++) if (!uebung(i)) p += punkteFuer(i); return p; };
 const merke = art => { hilfen[fortschritt] = { ...hilfen[fortschritt], [art]: 1 }; localStorage.setItem('hilfen', JSON.stringify(hilfen)); };
 const zeigen = id => document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'smooth' });
 const plus = p => p ? '<p class="plus">+' + p + ' Punkte</p>' : '';
@@ -125,14 +127,14 @@ function intro(i) {
 }
 
 // Gesammelte Fetzen: einer je fertigem Kapitel 1–4.
-const gesammelt = () => absaetze().map((a, n) => !!kapitel[n] && fertig(kapitel[n]));
+const gesammelt = () => absaetze().map((a, n) => kapitel.some(k => k.nr === String(n + 1) && fertig(k)));
 
 // Der Brief unter den Kapiteln: gefundene Fetzen in Wichtelschrift, fehlende als leerer Platz.
 function briefHtml() {
-  const klar = localStorage.getItem('entschluesselt'), da = gesammelt();
+  const klar = localStorage.getItem('entschluesselt') === CODE + brief, da = gesammelt();
   const teile = absaetze().map((a, n) => da[n] ? '<div class="brief">' + (klar ? a : chiffre(a, CODE)) + '</div>' : '<div class="leer">Fetzen ' + (n + 1) + ' fehlt noch</div>').join('');
   return '<div class="card schatz" id="derbrief"><h2>✉ Der Brief</h2><div class="dim">' + da.filter(Boolean).length + ' von ' + da.length + ' Fetzen</div>' + teile +
-    (klar ? '' : '<button class="main" id="oeffnen">Entschlüsseln</button>') + '</div>';
+    (klar ? (TEST ? '<button id="sperren">Wieder verschlüsseln (Test)</button>' : '') : '<button class="main" id="oeffnen">Entschlüsseln</button>') + '</div>';
 }
 
 // Fenster zum Entschlüsseln: erklärt die Wichtelschrift und fragt nach dem Code.
@@ -151,7 +153,7 @@ function briefSeite() {
       document.getElementById('fehler').textContent = 'Das ist nicht die Zahl, die den Brief öffnet.';
       return;
     }
-    localStorage.setItem('entschluesselt', '1');
+    localStorage.setItem('entschluesselt', CODE + brief);
     fenster.remove();
     karte();
     zeigen('derbrief');
@@ -162,18 +164,18 @@ function karte() {
   const naechstes = kapitel.find(k => !fertig(k));
   const kmGesamt = kapitel.reduce((a, k) => a + zahl(k.km), 0);
   const kmOffen = kapitel.filter(k => !fertig(k)).reduce((a, k) => a + zahl(k.km), 0);
-  const balken = '<div class="dim">Rätsel: ' + fortschritt + ' von ' + stationen.length + ' · Punkte: ' + punkte(0, fortschritt) + '</div>' +
-    '<div class="bar"><i style="width:' + (fortschritt / stationen.length * 100) + '%"></i></div>' +
+  const balken = '<div class="dim">Rätsel: ' + Math.max(0, fortschritt - stationen.length + echte()) + ' von ' + echte() + ' · Punkte: ' + punkte(0, fortschritt) + '</div>' +
+    '<div class="bar"><i style="width:' + (Math.max(0, fortschritt - stationen.length + echte()) / echte() * 100) + '%"></i></div>' +
     '<div class="dim">Noch zu laufen: ca. ' + kmOffen.toFixed(1).replace('.', ',') + ' km</div>' +
     '<div class="bar"><i style="width:' + (kmOffen / kmGesamt * 100) + '%"></i></div>';
   let html = navi(false) + TITEL +
     '<div class="card done zeile"><h2>Die Geschichte</h2><button id="nochmal">Nochmal lesen</button></div>' +
     '<div class="weg">';
   kapitel.forEach(k => {
-    const info = '<div class="dim">ca. ' + k.minuten + ' min · ' + k.km + ' km</div>';
+    const info = '<div class="dim">' + (k.nr === '0' ? 'Zum Üben' : 'ca. ' + k.minuten + ' min · ' + k.km + ' km') + '</div>';
     if (fertig(k)) {
       const von = startIndex(k), anzahl = stationenVon(k).length, p = punkte(von, von + anzahl);
-      html += '<div class="punkt done"><div class="card zeile"><div><h2>' + k.titel + '</h2><div class="gold">' + sterne(p / (anzahl * PUNKTE)) + ' · ' + p + ' Punkte</div></div>' + ansehen(k) + '</div></div>';
+      html += '<div class="punkt done"><div class="card zeile"><div><h2>' + k.titel + '</h2><div class="gold">' + (k.nr === '0' ? 'Bestanden' : sterne(p / (anzahl * PUNKTE)) + ' · ' + p + ' Punkte') + '</div></div>' + ansehen(k) + '</div></div>';
     } else if (k === naechstes) {
       html += '<div class="punkt jetzt"><div class="card zeile"><div><h2>Kapitel ' + k.nr + ': ' + k.titel + '</h2>' + info +
         '</div><button class="main" id="start">Starten</button></div></div>';
@@ -184,7 +186,7 @@ function karte() {
     }
   });
   html += '<div class="punkt ziel"><h2>Ziel: ???</h2></div></div>';
-  const gesamt = punkte(0, fortschritt), max = stationen.length * PUNKTE;
+  const gesamt = punkte(0, fortschritt), max = echte() * PUNKTE;
   const schluss = naechstes ? '' : '<p class="story">' + ende + '</p><p class="sterne">' + sterne(gesamt / max) + '</p><p class="story">' + gesamt + ' von ' + max + ' Punkten</p>';
   app.innerHTML = html + briefHtml() + balken + schluss;
   app.querySelectorAll('[data-kapitel]').forEach(b => {
@@ -197,6 +199,7 @@ function karte() {
 
   klick('nochmal', () => intro(0));
   klick('oeffnen', briefSeite);
+  klick('sperren', () => { localStorage.removeItem('entschluesselt'); karte(); zeigen('derbrief'); });
   klick('start', () => auftrag(fortschritt));
 }
 
@@ -228,9 +231,9 @@ function auftrag(i, gewonnen) {
   // Gelöst oder gleicher Ort wie davor: keine Ortsfrage.
   const dort = i < fortschritt || (i > startIndex(k) && s.gps && s.gps === stationen[i - 1].gps);
   const kopf = i === startIndex(k) ? '<h1>Kapitel ' + k.nr + '</h1><h2 class="story">' + k.titel + '</h2>' : '';
-  app.innerHTML = kopfzeile(i, !!s.wegtipp) + kopf + plus(gewonnen) + pip(s.story) + '<p class="story">' + s.story + '</p><p class="story gold" id="tipptext"></p><button class="main" id="los">' + (dort ? 'Weiter' : 'Ort gefunden!') + '</button>';
+  app.innerHTML = kopfzeile(i, !!s.wegtipp) + kopf + plus(gewonnen) + pip(s.story) + s.story.split('|').map(a => '<p class="story">' + a.trim() + '</p>').join('') + '<p class="story gold" id="tipptext"></p><button class="main" id="los">' + (dort ? 'Weiter' : 'Ort gefunden!') + '</button>';
   // Spalte "wegtipp": Hilfe, um den Ort zu finden. Kostet nur beim noch offenen Rätsel.
-  const zeigeTipp = () => { document.getElementById('tipptext').textContent = 'Tipp (−' + ABZUG.weg + ' Punkte): ' + s.wegtipp; };
+  const zeigeTipp = () => { document.getElementById('tipptext').textContent = (uebung(i) ? 'Tipp: ' : 'Tipp (−' + ABZUG.weg + ' Punkte): ') + s.wegtipp; };
   if (hilfen[i] && hilfen[i].weg) zeigeTipp();
   klick('tipp', () => { if (i === fortschritt) merke('weg'); zeigeTipp(); zeigen('tipptext'); });
   klick('zurueck', () => i > 0 ? frage(i - 1) : karte());
@@ -241,11 +244,11 @@ function auftrag(i, gewonnen) {
 function ergebnis(k, gewonnen) {
   const von = startIndex(k), anzahl = stationenVon(k).length, p = punkte(von, von + anzahl);
   // Jedes Kapitel bringt einen Absatz aus brief.txt als Fetzen.
-  const fetzen = absaetze()[kapitel.indexOf(k)];
+  const fetzen = absaetze()[k.nr - 1];
   // Spalte "danach" der letzten Station: Reaktion auf die Lösung.
   const danach = stationen[von + anzahl - 1].danach;
-  app.innerHTML = navi() + '<h1>Kapitel ' + k.nr + ' gelöst</h1>' + pip(danach) + (danach ? '<p class="story">' + danach + '</p>' : '') + '<p class="story">Herzlichen Glückwunsch!</p>' + plus(gewonnen) + '<p class="sterne">' + sterne(p / (anzahl * PUNKTE)) + '</p>' +
-    '<p class="story">' + p + ' von ' + anzahl * PUNKTE + ' Punkten</p>' + (fetzen ? '<p class="story">Du hast den ' + ['ersten', 'zweiten', 'dritten', 'vierten'][kapitel.indexOf(k)] + ' Fetzen erhalten, noch in Wichtelschrift:</p><div class="brief">' + chiffre(fetzen, CODE) + '</div>' : '') + '<button class="main" id="zurKarte">Zur Karte</button>';
+  app.innerHTML = navi() + '<h1>Kapitel ' + k.nr + ' gelöst</h1>' + pip(danach) + (danach ? '<p class="story">' + danach + '</p>' : '') + '<p class="story">Herzlichen Glückwunsch!</p>' + (k.nr === '0' ? '' : plus(gewonnen) + '<p class="sterne">' + sterne(p / (anzahl * PUNKTE)) + '</p>' +
+    '<p class="story">' + p + ' von ' + anzahl * PUNKTE + ' Punkten</p>') + (fetzen ? '<p class="story">Du hast den ' + ['ersten', 'zweiten', 'dritten', 'vierten'][k.nr - 1] + ' Fetzen erhalten, noch in Wichtelschrift:</p><div class="brief">' + chiffre(fetzen, CODE) + '</div>' : '') + '<button class="main" id="zurKarte">Zur Karte</button>';
   klick('zurueck', () => frage(von + anzahl - 1));
   klick('zurKarte', karte);
 }
@@ -293,7 +296,7 @@ function frage(i) {
     ? '<div class="dim">' + woerter.map(w => w.length).join(' + ') + einheit + '</div><input id="eingabe" maxlength="' + s.antwort.length + '" placeholder="' + woerter.map(w => '_'.repeat(w.length)).join(' ') + '"' + (zahlen ? ' inputmode="numeric"' : '') + ' autocomplete="off" autocorrect="off">' +
       '<button class="main" id="pruefen">Prüfen</button><div class="dim" id="fehler"></div>'
     : wahl.map(t => '<button class="antwort">' + t + '</button>').join('')) + '<p class="story gold" id="tipptext"></p>';
-  const zeigeTipp = () => { document.getElementById('tipptext').textContent = 'Tipp (−' + ABZUG.tipp + ' Punkte): ' + s.hilfe; };
+  const zeigeTipp = () => { document.getElementById('tipptext').textContent = (uebung(i) ? 'Tipp: ' : 'Tipp (−' + ABZUG.tipp + ' Punkte): ') + s.hilfe; };
   if (hilfen[fortschritt] && hilfen[fortschritt].tipp) zeigeTipp();
   klick('tipp', () => { merke('tipp'); zeigeTipp(); zeigen('tipptext'); });
   klick('maps', () => merke('maps'));
@@ -320,7 +323,7 @@ const laden = datei => fetch(datei).then(r => r.text());
 Promise.all([laden('inhalte.csv'), laden('brief.txt')]).then(([inhalte, b]) => {
   brief = b.trim();
   csv(inhalte).forEach(z => {
-    if (z.kapitel === '0') return geschichte.push(z.story);
+    if (z.kapitel === '0' && !z.frage) return geschichte.push(z.story);
     if (z.kapitel === 'Ende') return ende = z.story;
     if (z.titel) {
       const [minuten, km] = WEGE[z.kapitel] || ['?', '0'];
